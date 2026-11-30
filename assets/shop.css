@@ -204,12 +204,15 @@ body.shop::before { transition: opacity 0.3s ease; }
   position: relative;
   aspect-ratio: 3 / 4;
   max-width: 100%;
+  overflow: hidden;   /* the photo drifts inside its own frame, never over titles (River, 2026-11-30) */
 }
+/* The floating effect moves this layer gently inside the frame. */
+.piece .pic .drift { position: absolute; inset: 0; }
 .piece .pic img {
   position: absolute;
-  inset: 5%;
-  width: 90%;
-  height: 90%;
+  inset: 7%;
+  width: 86%;
+  height: 86%;
   object-fit: contain;
   transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   filter: drop-shadow(0 18px 22px var(--shadow));
@@ -329,3 +332,35 @@ details p { margin: 12px 0 4px; font-size: 13px; line-height: 1.5; }
 /* Sliding words between the slideshow and the catalog (River, 2026-11-11) */
 .shop-drift { padding-top: clamp(70px, 10vh, 120px); color: var(--ink); }
 .shop-drift + .shop-page { padding-top: clamp(40px, 6vh, 70px); }
+
+/* ---------- Footer: contact + links (River, 2026-11-30) ---------- */
+.shop-foot {
+  padding: clamp(40px, 5vw, 72px) max(24px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--line);
+}
+.sf-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: start; }
+.sf-call h2 { margin: 0 0 14px; font-size: clamp(44px, 6.4vw, 96px); font-weight: 800; letter-spacing: -0.055em; line-height: 0.9; }
+.sf-call p { margin: 0 0 24px; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.45; max-width: 32ch; }
+.sf-btn {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+  background: var(--ink); color: var(--cream); border-radius: 99px; padding: 15px 22px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  transition: background-color 0.15s, transform 0.15s;
+}
+.sf-btn:hover { background: #3a3835; }
+.sf-btn:active { background: #5a5853; transform: scale(0.97); }
+.sf-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.sf-cols div { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.sf-cols p { margin: 0 0 6px; }
+.sf-cols a { color: var(--ink); text-decoration: none; font-size: 15px; overflow-wrap: anywhere; width: fit-content; border-bottom: 1px solid transparent; }
+.sf-cols a:hover { border-color: var(--ink); }
+.sf-bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: clamp(40px, 6vw, 80px); padding-top: 16px; border-top: 1px solid var(--line); }
+@media (max-width: 760px) {
+  .shop-foot { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .sf-top { grid-template-columns: 1fr; }
+  .sf-cols { grid-template-columns: 1fr 1fr; row-gap: 28px; }
+  .sf-cols div:first-child { grid-column: 1 / -1; }
+}
+
+/* Less empty space between the page and its footer */
+body:has(.shop-foot) .shop-page { padding-bottom: 48px; }
