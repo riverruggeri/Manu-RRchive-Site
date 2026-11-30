@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=20261122233641">
+<link rel="stylesheet" href="assets/site.css?v=20261130180205">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="apple-mobile-web-app-title" content="ЯRchive">
@@ -17,7 +17,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#e7e5e0">
-<link rel="stylesheet" href="assets/shop.css?v=20261122233641">
+<link rel="stylesheet" href="assets/shop.css?v=20261130180205">
 </head>
 <body class="shop long over-hero">
 
@@ -40,8 +40,8 @@
   <p class="to-archive label"><a href="archive.html">See past pieces in the Archive →</a></p>
 </main>
 
-<script src="assets/site.js?v=20261122233641"></script>
-<script src="assets/catalog.js?v=20261122233641"></script>
+<script src="assets/site.js?v=20261130180205"></script>
+<script src="assets/catalog.js?v=20261130180205"></script>
 <script>
 const PAGE = {
   // Big words sliding sideways under the slideshow ("" row = none; SITE.effects.drift switches all off)
@@ -62,7 +62,11 @@ const PAGE = {
   note: "One-of-one pieces, reworked from what already exists. Each piece is made once; when it sells, it's gone.",
   emptyText: "Nothing in the catalog right now. New pieces are on the way.",
   // Shown instead of the rows while nothing is for sale yet (River, 2026-11-22)
-  firstDrop: { title: "First drop coming soon", text: "One-of-one pieces, released a few at a time." },
+  firstDrop: {
+    title: "The catalog is empty, for now.",
+    text: "Have an idea you want me to bring to life? Or want me to make something in your size?",
+    button: { label: "Start a custom commission", href: "start-commission.html" }
+  },
   // The row of past pieces that are NOT for sale (status "portfolio" in catalog.js)
   portfolio: { title: "Fashion Portfolio", badge: "Not for sale",
     text: "Past pieces, kept or gifted. They're here to show the work, not to sell.",
@@ -78,7 +82,7 @@ const sold = CATALOG.filter(p => p.status === "sold");
 const portfolio = CATALOG.filter(p => p.status === "portfolio");
 document.getElementById("note").textContent = avail.length
   ? `${avail.length} ${avail.length === 1 ? "piece" : "pieces"} available. ${PAGE.note}`
-  : `Nothing for sale yet. ${PAGE.note}`;
+  : PAGE.note;
 
 function card(p) {
   const [a, b] = p.photos || [];
@@ -157,7 +161,8 @@ const portfolioHTML = portfolio.length ? (() => {
 document.getElementById("rails").innerHTML =
   (avail.length ? rows.map(railBlock).join("")
     : `<div class="first-drop"><p class="fd-title">${esc(PAGE.firstDrop.title)}</p>
-         <p class="label soft">${esc(PAGE.firstDrop.text)} <a href="https://www.instagram.com/${esc(SITE.contact.instagram)}/" target="_blank" rel="noopener">Follow @${esc(SITE.contact.instagram)} for the date →</a></p></div>`)
+         <p class="fd-text">${esc(PAGE.firstDrop.text)}</p>
+         <a class="fd-btn" href="${esc(PAGE.firstDrop.button.href)}">${esc(PAGE.firstDrop.button.label)} <span aria-hidden="true">→</span></a></div>`)
   + portfolioHTML;
 
 // Arrows: slide one card at a time; hide them when a row doesn't overflow.
