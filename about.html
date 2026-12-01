@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;800&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=20261130180608">
+<link rel="stylesheet" href="assets/site.css?v=20261201153242">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="apple-mobile-web-app-title" content="ЯRchive">
@@ -63,8 +63,11 @@
   .info a { text-decoration: none; }
   .info a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-  /* Computers: fits on one screen; on short windows it scrolls rather than cutting text off */
-  @media (min-width: 901px) {
+  /* Computers: always one screen, no scrolling (River, 2026-12-01). If a window is
+     small (like the browser inside Claude), the right-hand column shrinks to fit
+     (fitSide() below); phones keep the stacked layout. */
+  @media (min-width: 601px) {
+    html, body { overflow: hidden; height: 100%; }
     .about { min-height: 100vh; min-height: 100dvh; padding-block: 0; }
     /* a little narrower than the photo's own shape (River, 2026-11-11): sides trimmed slightly */
     .hero img, .hero .photo-missing, .hero .hero-depth { height: 100vh; height: 100dvh; width: min(57vh, 38vw); width: min(57dvh, 38vw); }
@@ -80,7 +83,17 @@
     .info ul { font-size: clamp(15px, 1.9vh, 18px); }
   }
 
-  @media (max-width: 900px) {
+  /* Narrower computer windows: less room kept for the logo */
+  @media (min-width: 601px) and (max-width: 1100px) {
+    .hero { margin-left: 118px; }                 /* room for the "Manu" logo */
+    .about { gap: clamp(20px, 3vw, 40px); }
+    .corner { display: none; }                    /* clock and corner name would sit on the photo / text */
+    .side { padding-top: 72px; }                  /* clear of the menu dots */
+  }
+  @media (min-width: 601px) and (max-width: 700px) {
+    body.long::before { display: none; }          /* the phone bar isn't needed when nothing scrolls */
+  }
+  @media (max-width: 600px) {
     .about { grid-template-columns: 1fr; gap: 0; }
     .hero img, .hero .photo-missing { width: 100%; }
     .hero { margin-left: 0; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
@@ -90,7 +103,7 @@
     .hero .photo-missing { height: 70vh; }
     .side { padding-top: 40px; padding-right: 0; }
   }
-  @media (max-width: 560px) {
+  @media (max-width: 600px) {
     .intro, .info { grid-template-columns: 1fr; }
     .bio { font-size: 15px; line-height: 1.45; }
     .side { gap: 36px; }
@@ -124,7 +137,7 @@
 <div class="corner left" data-clock aria-label="Current time"></div>
 <a class="corner right" href="index.html" data-section-name>Manu</a>
 
-<script src="assets/site.js?v=20261130180608"></script>
+<script src="assets/site.js?v=20261201153242"></script>
 <script>
 /* =========================================================
    PAGE SETTINGS
@@ -192,6 +205,29 @@ document.getElementById("contact").innerHTML = [
 ].filter(Boolean).join("");
 document.getElementById("services").innerHTML = PAGE.services
   .map(s => `<li><a href="${esc(s.link)}">${esc(s.label)}</a></li>`).join("");
+
+// Computers: shrink the right-hand column just enough that everything fits
+// on one screen, so the page never scrolls (River, 2026-12-01).
+const side = document.querySelector(".side");
+function fitSide() {
+  side.style.zoom = "";
+  if (innerWidth <= 600) return;                       // phones: normal scrolling layout
+  const room = innerHeight - 20;
+  const fits = () => side.lastElementChild.getBoundingClientRect().bottom <= room;
+  if (fits()) return;
+  let lo = 0.45, hi = 1;
+  for (let i = 0; i < 8; i++) {                        // find the biggest size that fits
+    const mid = (lo + hi) / 2;
+    side.style.zoom = mid;
+    if (fits()) lo = mid; else hi = mid;
+  }
+  side.style.zoom = lo;
+}
+let fitTimer;
+addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitSide, 80); });
+document.fonts && document.fonts.ready.then(fitSide);
+side.querySelectorAll("img").forEach(i => i.addEventListener("load", fitSide));
+fitSide();
 </script>
 </body>
 </html>
