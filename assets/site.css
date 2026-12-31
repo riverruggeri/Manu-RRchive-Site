@@ -202,6 +202,28 @@ body.light .manu-word, body.shop .manu-word, .page ~ .manu-word { text-shadow: n
   }
   .rr-tabs::-webkit-scrollbar { display: none; }
 }
+/* Phones: the four ЯRchive tabs wrap onto a second line so
+   "Experimental Fashion" is never cut off. ЯRgraphy still fits on one line. */
+@media (max-width: 540px) {
+  html[data-section="rrchive"] .rr-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+    white-space: normal;
+    gap: 6px 14px;
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+  }
+  html[data-section="rrchive"] .rr-tabs a {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  html[data-section="rrchive"] .shop-page {
+    padding-top: calc(148px + env(safe-area-inset-top, 0px));
+  }
+  html[data-section="rrchive"] .sheet {
+    padding-top: 152px;
+  }
+}
 
 /* Menu: three dots, top right */
 .menu-btn {
@@ -498,4 +520,122 @@ html.fx-morphing body { opacity: 0; transition: opacity 0.5s ease; }
   background: url("../images/denim-texture.jpg") var(--denim-x, 0) var(--denim-y, 0) / 420px auto repeat;
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent;
+}
+
+/* Calm photo zoom (SITE.effects.photoZoom): a photo opens large over a
+   dimmed page, with its title beside or under it. Gentle fade and scale. */
+.photo-zoom {
+  position: fixed; inset: 0; z-index: 40;
+  display: grid; place-items: center;
+  padding: max(20px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+  background: rgba(20, 20, 20, 0.9);
+  opacity: 0;
+  transition: opacity 0.38s ease;
+}
+.photo-zoom.is-open { opacity: 1; }
+.photo-zoom-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 240px);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: center;
+  width: min(1120px, 100%);
+  max-height: 100%;
+  transform: scale(0.985);
+  transition: transform 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.photo-zoom.is-open .photo-zoom-stage { transform: none; }
+.photo-zoom-photo {
+  display: block;
+  max-width: 100%;
+  max-height: min(86vh, 860px);
+  width: auto; height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+  user-select: none; -webkit-user-drag: none;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.28));
+  min-height: 0;
+}
+.photo-zoom-meta {
+  color: var(--cream);
+  min-width: 0;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+.photo-zoom-kicker {
+  margin: 0 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(231, 229, 224, 0.7);
+}
+.photo-zoom-title {
+  margin: 0 0 12px;
+  font-size: clamp(22px, 2.4vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+.photo-zoom-caption {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba(231, 229, 224, 0.86);
+}
+.photo-zoom-count {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(231, 229, 224, 0.7);
+}
+.photo-zoom-close {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  right: max(16px, calc(env(safe-area-inset-right, 0px) + 12px));
+  width: 40px; height: 40px;
+  border: 0; border-radius: 50%;
+  background: color-mix(in srgb, var(--cream) 16%, transparent);
+  color: var(--cream);
+  font: inherit; font-size: 26px; line-height: 1;
+  cursor: pointer;
+}
+.photo-zoom-close:hover, .photo-zoom-close:focus-visible { background: color-mix(in srgb, var(--cream) 28%, transparent); outline: none; }
+.photo-zoom-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(231, 229, 224, 0.28);
+  background: color-mix(in srgb, #141414 35%, transparent);
+  color: var(--cream); cursor: pointer;
+  font: inherit; font-size: 20px; line-height: 1;
+  display: grid; place-items: center;
+}
+.photo-zoom-nav.prev { left: max(12px, env(safe-area-inset-left, 0px)); }
+.photo-zoom-nav.next { right: max(12px, env(safe-area-inset-right, 0px)); }
+.photo-zoom-nav[hidden] { display: none; }
+html.photo-zoom-open, html.photo-zoom-open body { overflow: hidden; }
+html.photo-zoom-open :is(.home-logo, .to-manu, .menu-btn, .rr-tabs, .manu-word, .menu) { visibility: hidden; }
+/* Keep the dimmed page, but hide the original photos so they don't show through under the large one. */
+html.photo-zoom-open :is(.show, .gallery, .piece-page .gallery) { visibility: hidden; }
+.frame.is-zoomable, .gallery img.is-zoomable, .piece-page .main.is-zoomable { cursor: zoom-in; }
+@media (max-width: 760px) {
+  .photo-zoom { padding-top: calc(56px + env(safe-area-inset-top, 0px)); padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .photo-zoom-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+    width: 100%;
+    max-height: 100%;
+  }
+  .photo-zoom-photo { max-height: min(62vh, calc(100dvh - 220px)); max-width: 100%; }
+  .photo-zoom-meta { max-width: 34ch; flex: none; }
+  .photo-zoom-nav { top: auto; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: none; }
+}
+html.motion-off .photo-zoom,
+html.motion-off .photo-zoom-stage,
+html.motion-off .photo-zoom.is-open .photo-zoom-stage { transition: none; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .photo-zoom, .photo-zoom-stage, .photo-zoom.is-open .photo-zoom-stage { transition: none; transform: none; }
 }
