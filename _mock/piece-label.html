@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preview · Piece label</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/shop.css">
+<link rel="stylesheet" href="preview.css">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta name="theme-color" content="#e7e5e0">
+<style>
+  /* Sewn-in garment label on the existing piece-page layout. All values are placeholders. */
+  .shop-page { padding-top: calc(118px + env(safe-area-inset-top, 0px)); }
+  .sewn {
+    position: relative;
+    margin-top: 8px;
+    padding: 22px 20px 18px;
+    background: color-mix(in srgb, var(--cream) 88%, #6b5a3e);
+    color: #141414;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .sewn::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1.5px dashed rgba(20, 20, 20, 0.38);
+    pointer-events: none;
+  }
+  .sewn .brand {
+    text-align: center;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.04em;
+    margin: 0 0 2px;
+  }
+  .sewn .one {
+    text-align: center;
+    margin: 0 0 12px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .sewn dl {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px 0;
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(20, 20, 20, 0.28);
+  }
+  .sewn dt {
+    margin: 6px 0 0;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(20, 20, 20, 0.56);
+  }
+  .sewn dd { margin: 0; }
+  .sewn table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    margin-top: 4px;
+  }
+  .sewn th, .sewn td {
+    text-align: left;
+    padding: 5px 0;
+    border-top: 1px solid rgba(20, 20, 20, 0.12);
+    font-weight: 500;
+  }
+  .sewn th { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(20, 20, 20, 0.56); }
+  .sewn td:not(:first-child), .sewn th:not(:first-child) { text-align: right; }
+  .sewn .care-line {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(20, 20, 20, 0.28);
+  }
+  @media (max-width: 760px) {
+    .shop-page { padding-top: calc(128px + env(safe-area-inset-top, 0px)); }
+  }
+</style>
+</head>
+<body class="shop long" data-preview-label="rrchive">
+
+<p class="preview-flag">Preview only · not on the live site</p>
+<main class="shop-page" id="page"></main>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/catalog.js"></script>
+<script src="preview.js"></script>
+<script>
+const p = CATALOG.find(x => x.id === "distressed-denim-jeans") || CATALOG[0];
+const page = document.getElementById("page");
+const img = name => "../images/shop/" + name;
+document.title = "Preview · " + p.name;
+
+page.innerHTML = `
+  <div class="product">
+    <div>
+      <div class="gallery" id="gallery">
+        ${(p.photos || []).map((n, i) => `<figure><img src="${esc(img(n))}" alt="${esc(p.name)}, view ${i + 1}" ${i ? 'loading="lazy"' : ""}></figure>`).join("")}
+      </div>
+      <div class="dots" id="dots">${(p.photos || []).map((_, i) => `<span${i ? "" : ' class="on"'}></span>`).join("")}</div>
+    </div>
+    <aside class="info">
+      <a class="back label" href="../shop.html">← Current Catalog</a>
+      <h1>${esc(p.name)}</h1>
+      <div class="price-row label"><span class="price">Price on request</span><span class="soft">1 of 1</span></div>
+      <div class="desc"><p>${esc(p.description || "")}</p></div>
+      <a class="buy" href="../shop.html">Back to the shop</a>
+      <p class="ask soft">This is a placeholder piece, shown only to try the layout. It is not for sale.</p>
+
+      <article class="sewn" aria-label="Garment label preview">
+        <p class="brand"><span class="flip-r">R</span>Rchive</p>
+        <p class="one">Reworked by hand · One of one</p>
+        <dl>
+          <div><dt>Piece</dt><dd>No. 01 / 1 of 1</dd></div>
+          <div><dt>Original garment</dt><dd class="ph">[Original garment]</dd></div>
+          <div><dt>Where the fabric came from</dt><dd class="ph">[Where the fabric came from]</dd></div>
+          <div><dt>What was changed</dt><dd class="ph">[What was changed]</dd></div>
+          <div><dt>Materials</dt><dd class="ph">[Materials]</dd></div>
+          <div>
+            <dt>Measurements</dt>
+            <dd>
+              <table>
+                <tr><th>Measured flat</th><th>in</th><th>cm</th></tr>
+                <tr><td class="ph">[Waist]</td><td class="ph">[—]</td><td class="ph">[—]</td></tr>
+                <tr><td class="ph">[Rise]</td><td class="ph">[—]</td><td class="ph">[—]</td></tr>
+                <tr><td class="ph">[Inseam]</td><td class="ph">[—]</td><td class="ph">[—]</td></tr>
+                <tr><td class="ph">[Leg opening]</td><td class="ph">[—]</td><td class="ph">[—]</td></tr>
+              </table>
+            </dd>
+          </div>
+        </dl>
+        <p class="care-line"><span class="label soft">Care</span><br><span class="ph">[Care notes]</span></p>
+      </article>
+    </aside>
+  </div>`;
+
+const g = document.getElementById("gallery"), dots = [...document.querySelectorAll("#dots span")];
+g.addEventListener("scroll", () => {
+  const i = Math.round(g.scrollLeft / g.clientWidth);
+  dots.forEach((d, n) => d.classList.toggle("on", n === i));
+}, { passive: true });
+</script>
+</body>
+</html>
