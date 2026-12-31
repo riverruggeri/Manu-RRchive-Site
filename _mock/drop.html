@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preview · Drop 01</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/shop.css">
+<link rel="stylesheet" href="preview.css">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta name="theme-color" content="#e7e5e0">
+<style>
+  /* Magazine drop page. Scroll slowly: the drop title stays, each piece fills the screen. */
+  html:has(body.shop) { background: var(--cream); }
+  body.shop { background: var(--cream); color: #141414; }
+  .label { font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; }
+  .soft { color: rgba(20, 20, 20, 0.56); }
+
+  .drop-open {
+    min-height: 100svh;
+    padding: calc(108px + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) 48px max(24px, env(safe-area-inset-left, 0px));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+  }
+  .drop-open .kicker { margin: 0; }
+  .drop-title {
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(72px, 16vw, 188px);
+    line-height: 0.78;
+    letter-spacing: -0.07em;
+    text-transform: uppercase;
+  }
+  .drop-open .note {
+    margin: 8px 0 0;
+    max-width: 28em;
+    font-size: clamp(18px, 2vw, 24px);
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: 8.5em 1fr;
+    gap: 10px 20px;
+    max-width: 36em;
+    padding-top: 18px;
+    border-top: 1px solid rgba(20, 20, 20, 0.16);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .facts dt { margin: 0; }
+  .facts dd { margin: 0; }
+
+  /* Calm pinned title while the pieces slide past. */
+  .drop-run { position: relative; }
+  .drop-pin {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 88px 28px 40px max(24px, env(safe-area-inset-left, 0px));
+    pointer-events: none;
+    width: min(34vw, 380px);
+  }
+  .drop-pin .pin-title {
+    margin: 8px 0 10px;
+    font-weight: 800;
+    font-size: clamp(42px, 6.4vw, 92px);
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+    text-transform: uppercase;
+  }
+  .drop-pin .pin-count { margin: 18px 0 0; font-variant-numeric: tabular-nums; }
+
+  .looks { margin-top: -100svh; }
+  .look {
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: min(32vw, 340px) minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    padding: 96px max(36px, env(safe-area-inset-right, 0px)) 48px 0;
+    gap: 12px 28px;
+  }
+  .look-gap { min-height: 1px; }
+  .look-copy { padding-left: 8px; }
+  .look-no {
+    margin: 0 0 8px;
+    font-weight: 800;
+    font-size: clamp(48px, 7vw, 88px);
+    letter-spacing: -0.06em;
+    line-height: 0.85;
+  }
+  .look h2 {
+    margin: 0 0 10px;
+    font-weight: 800;
+    font-size: clamp(22px, 2.4vw, 34px);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .look .cut {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 72vh;
+  }
+  .look .cut { width: 100%; overflow: hidden; }
+  .look .cut img {
+    max-height: 78vh;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.08));
+  }
+
+  .pair {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(16px, 3vw, 36px);
+    padding: 8px max(28px, env(safe-area-inset-right, 0px)) 40px min(32vw, 340px);
+  }
+  .frame {
+    margin: 0;
+    min-height: 52vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .frame .shot {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--cream) 88%, #6b5a3e);
+    min-height: 46vh;
+  }
+  .frame.after .shot { background: transparent; }
+  .frame img {
+    max-width: 100%;
+    max-height: 52vh;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.08));
+  }
+  .empty-before {
+    width: min(100%, 420px);
+    min-height: 42vh;
+    margin: 24px;
+    border: 1.5px dashed rgba(20, 20, 20, 0.28);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 24px;
+    color: rgba(20, 20, 20, 0.56);
+  }
+  .frame figcaption { margin-top: 10px; }
+
+  .drop-end {
+    padding: 80px max(24px, env(safe-area-inset-right, 0px)) 80px max(24px, env(safe-area-inset-left, 0px));
+    max-width: 640px;
+  }
+  .drop-end h2 {
+    margin: 0 0 12px;
+    font-weight: 800;
+    font-size: clamp(36px, 6vw, 72px);
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+  }
+  .signup {
+    display: flex;
+    gap: 8px;
+    margin: 22px 0 10px;
+  }
+  .signup input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    border-bottom: 1px solid rgba(20, 20, 20, 0.28);
+    background: transparent;
+    color: #141414;
+    font: inherit;
+    font-size: 16px;
+    padding: 12px 0;
+  }
+  .signup button, .back-shop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #141414;
+    color: var(--cream);
+    border: 0;
+    border-radius: 99px;
+    padding: 14px 20px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .back-shop { margin-top: 28px; background: transparent; color: #141414; box-shadow: inset 0 0 0 1px #141414; }
+  .signup-note { margin: 0; font-size: 13px; }
+
+  @media (max-width: 900px) {
+    .drop-open { padding-top: calc(128px + env(safe-area-inset-top, 0px)); justify-content: center; }
+    .drop-pin {
+      width: 100%;
+      height: auto;
+      top: calc(108px + env(safe-area-inset-top, 0px));
+      padding: 10px 16px 12px;
+      background: var(--cream);
+      box-shadow: 0 10px 0 var(--cream);
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .drop-pin .pin-title { font-size: 28px; margin: 0; }
+    .drop-pin .pin-count { margin: 0; }
+    .looks { margin-top: 0; }
+    .look {
+      grid-template-columns: 1fr;
+      min-height: auto;
+      padding: 148px 16px 12px;
+    }
+    .look-gap { display: none; }
+    .drop-pin .pin-date, .drop-pin .label.soft { display: none; }
+    .drop-pin .pin-title { font-size: 22px; letter-spacing: -0.03em; }
+    .drop-pin .pin-title br { display: none; }
+    .drop-pin .pin-title { white-space: nowrap; }
+    .drop-pin { width: 100%; max-width: 100%; }
+    .drop-pin .pin-count { white-space: nowrap; font-size: 11px; }
+    .look .cut { min-height: 58vh; }
+    .look .cut img { max-width: 86vw; max-height: 62vh; }
+    .pair { grid-template-columns: 1fr; padding: 120px 16px 36px; }
+    .frame, .frame .shot { min-height: 42vh; }
+    .signup { flex-direction: column; }
+    .facts { grid-template-columns: 1fr; gap: 4px 0; }
+    .facts dt { margin-top: 8px; }
+  }
+</style>
+</head>
+<body class="shop long" data-preview-label="rrchive">
+
+<p class="preview-flag">Preview only · not on the live site</p>
+
+<header class="drop-open">
+  <p class="kicker label soft">ЯRchive · one of one</p>
+  <h1 class="drop-title" data-denim>DROP<br>01</h1>
+  <p class="label">[Drop date]</p>
+  <p class="note ph">[Your note about this drop]</p>
+  <dl class="facts" data-stitch>
+    <dt class="label soft">Materials</dt>
+    <dd class="ph">[Materials for this drop]</dd>
+    <dt class="label soft">Pieces</dt>
+    <dd>Four placeholder pieces, not for sale</dd>
+  </dl>
+</header>
+
+<div class="drop-run">
+  <aside class="drop-pin" aria-hidden="true">
+    <p class="label soft">Drop</p>
+    <p class="pin-title" data-denim>DROP <br>01</p>
+    <p class="label pin-date">[Drop date]</p>
+    <p class="pin-count label" id="pinCount">01 / 04</p>
+  </aside>
+
+  <div class="looks" id="looks"></div>
+</div>
+
+<section class="drop-end" data-stitch>
+  <p class="label soft">Drop list</p>
+  <h2>Stay close for the next drop</h2>
+  <p class="ph">[A short line inviting people to leave their email]</p>
+  <form class="signup" id="signup" action="#" method="post">
+    <label class="soft" for="email" style="position:absolute;left:-9999px">Email</label>
+    <input id="email" name="email" type="email" placeholder="Email address" autocomplete="email">
+    <button type="submit">Join the list</button>
+  </form>
+  <p class="signup-note ph">This box is a preview. It does not send or save anything yet.</p>
+  <a class="back-shop" href="../shop.html">Back to the shop →</a>
+</section>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/catalog.js"></script>
+<script src="preview.js"></script>
+<script>
+const looks = document.getElementById("looks");
+const pinCount = document.getElementById("pinCount");
+const pieces = CATALOG.filter(p => p.status === "portfolio");
+
+looks.innerHTML = pieces.map((p, i) => {
+  const n = String(i + 1).padStart(2, "0");
+  const photo = "../images/shop/" + p.photos[0];
+  return `
+    <article class="look" data-n="${n}">
+      <div class="look-gap" aria-hidden="true"></div>
+      <div class="look-copy">
+        <p class="look-no">${n}</p>
+        <h2>${esc(p.name)}</h2>
+        <p class="label soft">1 of 1 · placeholder piece</p>
+      </div>
+      <div class="cut">
+        <img src="${esc(photo)}" alt="${esc(p.name)}">
+      </div>
+    </article>
+    <div class="pair">
+      <figure class="frame before">
+        <div class="shot">
+          <div class="empty-before">
+            <div>
+              <p class="label">Before photo goes here</p>
+              <p class="ph" style="margin:8px 0 0">[Before photo of the original garment]</p>
+            </div>
+          </div>
+        </div>
+        <figcaption class="label soft">Before · ${n}</figcaption>
+      </figure>
+      <figure class="frame after">
+        <div class="shot">
+          <img src="${esc(photo)}" alt="${esc(p.name)}, after">
+        </div>
+        <figcaption class="label soft">After · ${n}</figcaption>
+      </figure>
+    </div>`;
+}).join("");
+
+const cards = [...document.querySelectorAll(".look")];
+function updateCount() {
+  const mid = innerHeight / 2;
+  let current = cards[0];
+  cards.forEach(card => {
+    const r = card.getBoundingClientRect();
+    if (r.top < mid && r.bottom > mid) current = card;
+  });
+  if (current) pinCount.textContent = current.dataset.n + " / " + String(cards.length).padStart(2, "0");
+}
+addEventListener("scroll", updateCount, { passive: true });
+updateCount();
+
+document.getElementById("signup").addEventListener("submit", e => {
+  e.preventDefault();
+  showToast("Preview only — the drop list is not open yet");
+});
+</script>
+</body>
+</html>
