@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;800&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=20261201153242">
+<link rel="stylesheet" href="assets/site.css?v=20261231034628">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="apple-mobile-web-app-title" content="ЯRchive">
@@ -16,14 +16,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#e7e5e0">
-<link rel="stylesheet" href="assets/shop.css?v=20261201153242">
+<link rel="stylesheet" href="assets/shop.css?v=20261231034628">
 </head>
 <body class="shop long">
 
 <main class="shop-page" id="page"></main>
 
-<script src="assets/site.js?v=20261201153242"></script>
-<script src="assets/catalog.js?v=20261201153242"></script>
+<script src="assets/site.js?v=20261231034628"></script>
+<script src="assets/catalog.js?v=20261231034628"></script>
 <script>
 /* =========================================================
    PAGE SETTINGS
@@ -96,6 +96,34 @@ if (p && p.status === "portfolio") {
     const i = Math.round(g.scrollLeft / g.clientWidth);
     dots.forEach((d, n) => d.classList.toggle("on", n === i));
   }, { passive: true });
+
+  // Tap/click a piece photo to open it large (SITE.effects.photoZoom).
+  if (window.PhotoZoom && SITE.effects.photoZoom) {
+    const shots = [...g.querySelectorAll("img")];
+    shots.forEach(img => img.classList.add("is-zoomable"));
+    let sx = 0, sy = 0, dragged = false;
+    g.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; dragged = false; });
+    g.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) dragged = true; });
+    g.addEventListener("click", e => {
+      const img = e.target.closest("img");
+      if (!img || dragged) return;
+      const i = shots.indexOf(img);
+      window.PhotoZoom.open({
+        index: Math.max(0, i),
+        photos: shots.map((im, n) => ({
+          src: im.currentSrc || im.src,
+          alt: im.alt,
+          title: p.name,
+          kicker: sold ? "Archive" : "Current Catalog",
+          caption: ""
+        })),
+        onChange: n => {
+          if (g.scrollWidth > g.clientWidth + 4) g.scrollTo({ left: n * g.clientWidth, behavior: "auto" });
+          else shots[n]?.scrollIntoView({ block: "center", behavior: "auto" });
+        }
+      });
+    });
+  }
 }
 </script>
 </body>

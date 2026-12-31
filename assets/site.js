@@ -109,7 +109,8 @@ window.SITE = {
     pushText: false, // 9. letters pushed by the mouse
     zoomOpen: false, // 10. homepage photo that grows to fill the screen (idea liked, not this version)
     pin: false,      // 11. "What I make" pinned while the mediums swap (idea liked, not this version)
-    morph: false     // 13. clicked photo grows to fill the screen before the next page
+    morph: false,    // 13. clicked photo grows to fill the screen before the next page
+    photoZoom: true  // tap/click a portfolio or piece photo to open it large and calm
   },
 
   contact: {
@@ -148,7 +149,7 @@ window.SITE = {
 // still; the choice is remembered on that device. Slideshows still change photos.
 SITE.motionOff = (() => { try { return localStorage.getItem("manu-motion") === "off"; } catch (e) { return false; } })();
 if (SITE.motionOff) {
-  for (const k in SITE.effects) if (k !== "denimText") SITE.effects[k] = false;   // denim titles are part of the look, so they stay
+  for (const k in SITE.effects) if (k !== "denimText" && k !== "photoZoom") SITE.effects[k] = false;   // denim titles stay; photo zoom still opens, just without the fade
   document.documentElement.classList.add("motion-off");
 }
 window.toggleMotion = function () {
@@ -851,4 +852,130 @@ window.makeSlider = (track, photos, start, onChange) => {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
+})();
+
+/* =========================================================
+   CALM PHOTO ZOOM (SITE.effects.photoZoom)
+   Tap or click a portfolio or piece photo to see it large over
+   a dimmed page, with its title beside or under it. Close with
+   the ×, a tap outside, or Escape. Arrow keys and swipe move
+   between photos in the same project. This is not the old
+   zoom-open or morph effects, which stay off.
+   ========================================================= */
+(function () {
+  const FX = SITE.effects || {};
+  if (!FX.photoZoom) return;
+
+  const still = () => SITE.motionOff || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let root, photoEl, titleEl, kickerEl, captionEl, countEl, prevBtn, nextBtn, closeBtn;
+  let photos = [], at = 0, onChange = null, lastFocus = null, closing = 0;
+
+  function mount() {
+    if (root) return;
+    root = document.createElement("div");
+    root.className = "photo-zoom";
+    root.hidden = true;
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "true");
+    root.setAttribute("aria-label", "Photo");
+    root.innerHTML = `
+      <button class="photo-zoom-close" type="button" aria-label="Close">&times;</button>
+      <button class="photo-zoom-nav prev" type="button" aria-label="Previous photo">‹</button>
+      <button class="photo-zoom-nav next" type="button" aria-label="Next photo">›</button>
+      <div class="photo-zoom-stage">
+        <img class="photo-zoom-photo" alt="">
+        <div class="photo-zoom-meta">
+          <p class="photo-zoom-kicker"></p>
+          <h2 class="photo-zoom-title"></h2>
+          <p class="photo-zoom-caption"></p>
+          <p class="photo-zoom-count"></p>
+        </div>
+      </div>`;
+    document.body.appendChild(root);
+    photoEl = root.querySelector(".photo-zoom-photo");
+    titleEl = root.querySelector(".photo-zoom-title");
+    kickerEl = root.querySelector(".photo-zoom-kicker");
+    captionEl = root.querySelector(".photo-zoom-caption");
+    countEl = root.querySelector(".photo-zoom-count");
+    prevBtn = root.querySelector(".photo-zoom-nav.prev");
+    nextBtn = root.querySelector(".photo-zoom-nav.next");
+    closeBtn = root.querySelector(".photo-zoom-close");
+    closeBtn.addEventListener("click", e => { e.stopPropagation(); close(); });
+    prevBtn.addEventListener("click", e => { e.stopPropagation(); go(at - 1); });
+    nextBtn.addEventListener("click", e => { e.stopPropagation(); go(at + 1); });
+    root.addEventListener("click", e => {
+      if (e.target === root || e.target.classList.contains("photo-zoom-stage")) close();
+    });
+    let sx = 0, sy = 0;
+    root.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    root.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(at + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+
+  function paint() {
+    const p = photos[at] || {};
+    photoEl.src = p.src || "";
+    photoEl.alt = p.alt || p.title || "";
+    titleEl.textContent = p.title || "";
+    titleEl.hidden = !p.title;
+    kickerEl.textContent = p.kicker || "";
+    kickerEl.hidden = !p.kicker;
+    captionEl.textContent = p.caption || "";
+    captionEl.hidden = !p.caption;
+    countEl.textContent = photos.length > 1 ? String(at + 1).padStart(2, "0") + " / " + String(photos.length).padStart(2, "0") : "";
+    countEl.hidden = photos.length < 2;
+    prevBtn.hidden = nextBtn.hidden = photos.length < 2;
+    root.setAttribute("aria-label", p.title || p.alt || "Photo");
+  }
+
+  function go(n) {
+    if (photos.length < 2) return;
+    at = (n + photos.length) % photos.length;
+    paint();
+    onChange && onChange(at);
+  }
+
+  function open(opts) {
+    mount();
+    photos = (opts.photos || []).filter(p => p && p.src);
+    if (!photos.length) return;
+    at = Math.max(0, Math.min(photos.length - 1, opts.index || 0));
+    onChange = opts.onChange || null;
+    lastFocus = document.activeElement;
+    paint();
+    root.hidden = false;
+    document.documentElement.classList.add("photo-zoom-open");
+    closeBtn.focus();
+    if (still()) root.classList.add("is-open");
+    else requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("is-open")));
+  }
+
+  function close() {
+    if (!root || root.hidden) return;
+    const done = () => {
+      root.hidden = true;
+      root.classList.remove("is-open");
+      document.documentElement.classList.remove("photo-zoom-open");
+      photoEl.removeAttribute("src");
+      lastFocus?.focus?.();
+      closing = 0;
+    };
+    root.classList.remove("is-open");
+    if (still()) done();
+    else {
+      clearTimeout(closing);
+      closing = setTimeout(done, 380);
+    }
+  }
+
+  document.addEventListener("keydown", e => {
+    if (!root || root.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); go(at + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(at - 1); }
+  });
+
+  window.PhotoZoom = { open, close, get openNow() { return !!(root && !root.hidden); } };
 })();

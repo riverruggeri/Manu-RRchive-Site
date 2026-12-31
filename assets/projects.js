@@ -132,9 +132,31 @@
       count.textContent = `${pad(at + 1)} / ${pad(photos.length)}`;
     }
     show(0);
-    // Tap/click the photo or use the arrows; on phones, swipe left or right.
+    const zoomOn = !!(window.PhotoZoom && SITE.effects && SITE.effects.photoZoom);
+    if (zoomOn) frame.classList.add("is-zoomable");
+    function openZoom() {
+      if (!zoomOn || !photos.length) return;
+      const img = frame.querySelector("img");
+      if (!img) return;
+      window.PhotoZoom.open({
+        index: at,
+        photos: photos.map((name, n) => ({
+          src: src(name),
+          alt: `${p.title || p.medium || "Project"}, photo ${n + 1}`,
+          title: p.title || p.medium || "",
+          kicker: [p.year, p.medium].filter(Boolean).join(" · "),
+          caption: ""
+        })),
+        onChange: n => { if (n !== goal) slideTo(n, n > goal ? 1 : -1); }
+      });
+    }
+    // Tap/click the photo to open it large; arrows (and swipe on phones) change photos.
     let swiped = false;
-    frame.addEventListener("click", () => { if (swiped) { swiped = false; return; } slideTo(goal + 1, 1); });
+    frame.addEventListener("click", () => {
+      if (swiped) { swiped = false; return; }
+      if (zoomOn) openZoom();
+      else slideTo(goal + 1, 1);
+    });
     el.querySelector(".prev")?.addEventListener("click", () => slideTo(goal - 1, -1));
     el.querySelector(".next")?.addEventListener("click", () => slideTo(goal + 1, 1));
     let sx = 0, sy = 0;
