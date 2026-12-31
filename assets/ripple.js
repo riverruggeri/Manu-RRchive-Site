@@ -6,7 +6,7 @@
      startRipple({
        canvas: <canvas element>,
        fallback: <element shown if the effect can't run>,
-       image: "images/home-bg.jpg",
+       image: "images/home-bg.webp",
        ripple: { distortionX, distortionY, scale, speed,
                  direction, mouseInteraction, mouseSensitivity }
      });

@@ -3,4 +3,4 @@ Still to add in this folder (same name as in Cargo):
 IMG_5331.jpg   (portrait)
 
 If a different photo was used in Cargo, change the file name at the top of about.html.
-The big photo on the left is about-hero.jpg (already added).
+The big photo on the left is about-hero.webp (already added).
